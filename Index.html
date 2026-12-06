@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAJI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#fff; --field:#f6f8fb; --ink:#17202e; --muted:#566275; --line:#d6dce6;
+    --accent:#2f5d9a; --on-accent:#fff; --gold:#e0ab26; --on-gold:#2a1f00; --sel:#e3ecf8;
+    --high:#bf2f4a; --medium:#8f5300; --low:#23735a;
+    --display:"Pixelify Sans", ui-monospace, monospace; --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --bg:#0e1522; --surface:#152033; --field:#0f1829; --ink:#e8edf5; --muted:#9aa7bb; --line:#263650;
+    --accent:#7fb0f0; --on-accent:#0b1424; --gold:#f0c24e; --sel:#1d2f4a;
+    --high:#ff8da1; --medium:#f2b04a; --low:#5fd0a0;}}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); line-height:1.5}
+  button,textarea,input{font:inherit; color:inherit}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+  #app{height:100vh; height:100dvh; display:grid; grid-template-columns:240px 400px 1fr; grid-template-rows:auto 1fr; overflow:hidden}
+  .bar{grid-column:1/-1; display:flex; align-items:center; gap:16px; padding:10px 16px; background:var(--surface); border-bottom:1px solid var(--line)}
+  .brand{display:flex; align-items:center; gap:10px; min-width:150px}
+  .brand img{width:40px; height:40px; object-fit:contain}
+  h1{margin:0; font:700 1.4rem/1 var(--display); letter-spacing:.06em}
+  .status{display:flex; align-items:center; gap:6px; margin-top:3px; font-size:.75rem; color:var(--muted)}
+  .live{width:8px; height:8px; border-radius:50%; background:var(--low)}
+  .live.off{background:var(--high)} .live.busy{background:var(--gold); animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  #q{flex:1; max-width:460px; margin:0 auto; min-height:40px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field)}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 14px; border-radius:10px;
+    border:1px solid var(--line); background:var(--surface); font-size:.88rem; font-weight:600; text-decoration:none; cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn:disabled{opacity:.6; cursor:default}
+  .btn.primary{background:var(--accent); color:var(--on-accent); border-color:transparent}
+  .btn.small{min-height:32px; padding:4px 12px; font-size:.82rem; font-weight:500}
+  .btn.spin svg{animation:spin .9s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Sidebar */
+  .side{padding:14px; overflow:auto; border-right:1px solid var(--line)}
+  .hero{display:flex; flex-direction:column; gap:6px; padding-bottom:14px}
+  .hero img{height:96px; width:104px; object-fit:contain} .hero img.hop{animation:hop .5s}
+  @keyframes hop{30%{transform:translateY(-10px)} 60%{transform:translateY(0)} 80%{transform:translateY(-4px)}}
+  .hero h2{margin:0; font:700 1.15rem/1.25 var(--display)}
+  .hero p{margin:0; font-size:.85rem; color:var(--muted); overflow-wrap:anywhere}
+  .tabs,.chips{display:flex; flex-direction:column; gap:2px; margin-bottom:16px}
+  .side h4{margin:0 0 6px 4px; font-size:.8rem; font-weight:600; color:var(--muted)}
+  .tabs button,.chips button{display:flex; align-items:center; justify-content:space-between; min-height:38px; padding:6px 12px; border:0; border-radius:8px;
+    background:transparent; color:var(--ink); font-weight:600; font-size:.9rem; cursor:pointer; text-align:left}
+  .tabs button:hover,.chips button:hover{background:var(--sel)}
+  .tabs button[aria-selected="true"],.chips button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+  .count{min-width:22px; padding:0 6px; border-radius:999px; font-size:.75rem; line-height:20px; text-align:center; background:rgba(127,127,127,.22)}
+  .keys{margin:0; padding:10px 12px; border-radius:10px; background:var(--field); font-size:.78rem; color:var(--muted); line-height:1.8}
+  kbd{padding:1px 6px; border:1px solid var(--line); border-radius:5px; background:var(--surface); font:600 .75rem var(--body); color:var(--ink)}
+
+  /* Email list */
+  .listpane{overflow:auto; border-right:1px solid var(--line)}
+  .row{--c:var(--low); display:block; width:100%; text-align:left; padding:12px 16px 12px 14px; border:0; border-bottom:1px solid var(--line);
+    border-left:4px solid var(--c); background:transparent; cursor:pointer}
+  .row.high{--c:var(--high)} .row.medium{--c:var(--medium)} .row.low{--c:var(--low)}
+  .row:hover{background:var(--field)} .row.sel{background:var(--sel)}
+  .row.dim{opacity:.7}
+  .r1{display:flex; align-items:center; gap:8px; font-size:.82rem}
+  .r1 b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .r1 .t{margin-left:auto; color:var(--muted); white-space:nowrap}
+  .new{background:var(--gold); color:var(--on-gold); font-size:.7rem; font-weight:700; padding:0 7px; border-radius:999px}
+  .subj{margin-top:2px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .snip{margin-top:2px; font-size:.85rem; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+
+  /* Detail */
+  .detail{overflow:auto; padding:24px 28px}
+  .dwrap{max-width:720px}
+  .meta{display:flex; align-items:center; gap:10px; font-size:.82rem; color:var(--muted)}
+  .pill{font-weight:700; color:var(--c,var(--low))} .pill.high{--c:var(--high)} .pill.medium{--c:var(--medium)} .pill.low{--c:var(--low)}
+  .detail h2{margin:8px 0 2px; font-size:1.4rem; line-height:1.3; overflow-wrap:anywhere}
+  .from{margin:0 0 14px; color:var(--muted); overflow-wrap:anywhere}
+  .box{padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); margin-bottom:12px}
+  .box small{display:block; color:var(--muted); font-weight:600; margin-bottom:2px}
+  .box p{margin:0}
+  .tones{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0}
+  .tones span{font-size:.82rem; color:var(--muted); margin-right:2px}
+  textarea{width:100%; min-height:150px; max-height:50vh; resize:vertical; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field); font-size:.95rem; field-sizing:content}
+  .hint{margin:4px 0 0; font-size:.78rem; color:var(--muted)}
+  .acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .back{display:none}
+  .empty{display:grid; place-items:center; text-align:center; height:100%; color:var(--muted); padding:24px}
+  .empty img{height:120px; object-fit:contain} .empty strong{display:block; margin-top:8px; color:var(--ink); font:700 1.2rem var(--display)}
+  .empty p{margin:4px auto 0; max-width:36ch}
+
+  #toasts{position:fixed; left:0; right:0; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 16px; z-index:50}
+  .toast{pointer-events:auto; display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:12px; background:var(--ink); color:var(--bg); font-size:.9rem; box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  .toast button{background:none; border:0; color:var(--gold); font-weight:700; cursor:pointer; padding:4px}
+
+  /* Tablet and phone: one column, the email opens full screen */
+  @media (max-width:999px){
+    #app{grid-template-columns:1fr; grid-template-rows:auto auto 1fr}
+    .side{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; border-right:0; border-bottom:1px solid var(--line); padding:10px 14px}
+    .hero{flex-direction:row; align-items:center; padding:0} .hero img{height:48px; width:52px} .hero h2{font-size:1rem} .hero p,.keys,.side h4{display:none}
+    .tabs,.chips{flex-direction:row; margin:0; flex-wrap:wrap} .tabs button,.chips button{gap:8px; min-height:34px}
+    .listpane{border-right:0}
+    .detail{display:none; position:fixed; inset:0; z-index:20; background:var(--bg); padding:16px}
+    #app.open .detail{display:block}
+    .back{display:inline-flex; margin-bottom:10px}
+    #q{margin:0}
+    .btn .long{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div class="brand"><img id="logo" alt=""><div><h1>NAJI</h1><div class="status"><span class="live busy" id="live"></span><span id="status">Starting...</span></div></div></div>
+    <input id="q" type="search" placeholder="Search emails  ( / )" aria-label="Search emails">
+    <button id="check" class="btn" type="button" aria-label="Check Gmail now"></button>
+  </header>
+
+  <aside class="side">
+    <div class="hero" aria-live="polite"><img id="owl" alt=""><div><h2 id="heroTitle"></h2><p id="heroText"></p><div id="heroAction"></div></div></div>
+    <div class="tabs" role="tablist" aria-label="Folders">
+      <button role="tab" data-tab="reply" aria-selected="true">To reply <span class="count" id="c-reply">0</span></button>
+      <button role="tab" data-tab="done" aria-selected="false">Done <span class="count" id="c-done">0</span></button>
+      <button role="tab" data-tab="all" aria-selected="false">All <span class="count" id="c-all">0</span></button>
+    </div>
+    <h4>Urgency</h4>
+    <div class="chips" id="chips"></div>
+    <p class="keys"><kbd>j</kbd> <kbd>k</kbd> move &nbsp; <kbd>c</kbd> copy reply<br><kbd>d</kbd> done &nbsp; <kbd>g</kbd> Gmail &nbsp; <kbd>r</kbd> check</p>
+  </aside>
+
+  <section class="listpane" id="list" aria-label="Emails"></section>
+  <section class="detail" id="detail" aria-live="polite"></section>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<?!= include('Owls'); ?>
+
+<script>
+  const POLL_MS = 15000;
+  const ICONS = {
+    refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>', undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+    link:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    draft:'<path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/>', back:'<path d="m15 18-6-6 6-6"/>'
+  };
+  const URG = { high:{rank:0,label:'Urgent'}, medium:{rank:1,label:'This week'}, low:{rank:2,label:'No rush'} };
+  const CAT = { school:'School', work_or_internship:'Work / OJT', client:'Client', personal:'Personal', security:'Security',
+    newsletter_or_promo:'Newsletter', notification:'Notification', other:'Other' };
+  const TONES = [['shorter','Shorter'],['more formal','More formal'],['friendlier','Friendlier'],['taglish','Taglish'],['english','English']];
+
+  const S = { items:[], version:null, tab:'reply', urg:'all', q:'', sel:null, detailKey:'', drafts:new Map(), known:new Set(), fresh:new Set(),
+    overrides:new Map(), first:true, polling:false, checking:false, offline:false, error:'', temp:null, tempTimer:null, tempText:'', lastSync:0, ui:{} };
+  const $ = id => document.getElementById(id);
+  const wide = () => matchMedia('(min-width:1000px)').matches;
+
+  function icon(n, s) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    e.setAttribute('viewBox','0 0 24 24'); e.setAttribute('width', s||18); e.setAttribute('height', s||18); e.setAttribute('fill','none');
+    e.setAttribute('stroke','currentColor'); e.setAttribute('stroke-width','2'); e.setAttribute('stroke-linecap','round'); e.setAttribute('stroke-linejoin','round');
+    e.setAttribute('aria-hidden','true'); e.innerHTML = ICONS[n]; return e; // fixed strings, never email text
+  }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; } // email text only via textContent
+  function btn(label, ic, cls) { const b = el('button','btn '+(cls||'')); b.type='button'; if (ic) b.append(icon(ic,16)); b.append(document.createTextNode(label)); return b; }
+  const call = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+  const senderName = f => { const m = String(f).match(/^\s*"?([^"<]+?)"?\s*<.+>\s*$/); return m ? m[1] : String(f).replace(/[<>]/g,''); };
+  function ago(ts) { const m = Math.round((Date.now()-ts)/60000); if (m<1) return 'just now'; if (m<60) return m+' min ago';
+    const h = Math.round(m/60); return h<24 ? h+' hr ago' : new Date(ts).toLocaleDateString([], {month:'short', day:'numeric'}); }
+  const rank = i => URG[i.urgency] ? URG[i.urgency].rank : 2;
+  const lvl = i => URG[i.urgency] ? i.urgency : 'low';
+  const needsReply = i => i.requiresResponse && !i.done;
+  function toast(text, label, fn) {
+    const t = el('div','toast'); t.append(el('span','',text));
+    if (label) { const b = el('button','',label); b.type='button'; b.onclick = () => { t.remove(); fn(); }; t.append(b); }
+    $('toasts').append(t); setTimeout(() => t.remove(), label ? 6000 : 4000);
+  }
+
+  /* ---------- owl + status ---------- */
+  function mood() { if (S.error) return 'surprise'; if (S.checking) return 'thinking'; if (S.temp) return S.temp; return S.items.some(needsReply) ? 'neutral' : 'joy'; }
+  function setTemp(m, ms) { clearTimeout(S.tempTimer); S.temp = m; paintHero(); S.tempTimer = setTimeout(() => { S.temp = null; paintHero(); }, ms); }
+  function paintHero() {
+    const m = mood(), owl = $('owl');
+    if (owl.dataset.mood !== m) { owl.dataset.mood = m; owl.src = OWL[m]; if (m === 'alert') { owl.classList.remove('hop'); void owl.offsetWidth; owl.classList.add('hop'); } }
+    const open = S.items.filter(needsReply), urgent = open.filter(i => i.urgency === 'high').length, act = $('heroAction'); act.replaceChildren();
+    let t, p = '';
+    if (S.error) { t = "Can't reach your sheet"; p = S.error; const r = btn('Try again','refresh','small'); r.onclick = () => { S.error=''; poll(true); }; act.append(r); }
+    else if (S.checking) { t = 'Checking Gmail...'; p = 'Looking for emails that need an answer.'; }
+    else if (S.temp === 'alert') { t = 'New email needs a reply'; p = S.tempText; }
+    else if (open.length) { t = open.length === 1 ? '1 email needs your reply' : open.length + ' emails need your reply'; p = urgent ? urgent + ' urgent. Start there.' : 'Nothing urgent right now.'; }
+    else if (S.first) t = 'Opening your inbox...';
+    else { t = "You're all caught up"; p = 'New emails show up here on their own.'; }
+    $('heroTitle').textContent = t; $('heroText').textContent = p;
+  }
+  function paintStatus() {
+    $('live').className = 'live' + (S.offline ? ' off' : S.checking ? ' busy' : '');
+    $('status').textContent = S.offline ? 'Offline. Retrying...' : S.checking ? 'Checking Gmail...' :
+      S.lastSync ? 'Live. Updated ' + new Date(S.lastSync).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : 'Starting...';
+    $('check').classList.toggle('spin', S.checking); $('check').disabled = S.checking;
+  }
+
+  /* ---------- list ---------- */
+  function baseList() {
+    const a = S.items;
+    return S.tab === 'reply' ? a.filter(needsReply) : S.tab === 'done' ? a.filter(i => i.requiresResponse && i.done) : a.slice();
+  }
+  function visible() {
+    let l = baseList();
+    if (S.urg !== 'all') l = l.filter(i => i.urgency === S.urg);
+    const q = S.q.trim().toLowerCase();
+    if (q) l = l.filter(i => (i.subject+' '+i.from+' '+i.summary).toLowerCase().includes(q));
+    return l.sort(S.tab === 'reply' ? (x,y) => rank(x)-rank(y) || y.ts-x.ts : (x,y) => y.ts-x.ts);
+  }
+  function renderChips() {
+    const base = baseList(), box = $('chips'); box.replaceChildren();
+    [['all','All'], ['high','Urgent'], ['medium','This week'], ['low','No rush']].forEach(([k, label]) => {
+      const n = k === 'all' ? base.length : base.filter(i => i.urgency === k).length;
+      const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.urg === k));
+      b.append(document.createTextNode(label), el('span','count',n));
+      b.onclick = () => { S.urg = k; render(); }; box.append(b);
+    });
+  }
+  function select(id) { S.sel = id; if (id) S.fresh.delete(id); render(); }
+
+  function render() {
+    $('c-reply').textContent = S.items.filter(needsReply).length;
+    $('c-done').textContent = S.items.filter(i => i.requiresResponse && i.done).length;
+    $('c-all').textContent = S.items.length;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)));
+    renderChips(); paintHero(); paintStatus();
+
+    const list = visible();
+    if (!list.some(i => i.id === S.sel)) S.sel = wide() && list.length ? list[0].id : null;
+    if (S.sel) S.fresh.delete(S.sel);
+
+    const pane = $('list'), top = pane.scrollTop; pane.replaceChildren();
+    if (!list.length) pane.append(emptyBox(false));
+    list.forEach(it => {
+      const r = el('button', 'row ' + lvl(it) + (it.id === S.sel ? ' sel' : '') + (it.requiresResponse ? '' : ' dim')); r.type = 'button';
+      const r1 = el('div','r1'); r1.append(el('b','',senderName(it.from)));
+      if (S.fresh.has(it.id)) r1.append(el('span','new','New'));
+      r1.append(el('span','t',ago(it.ts)));
+      r.append(r1, el('div','subj',it.subject || '(no subject)'), el('div','snip',it.summary));
+      r.onclick = () => select(it.id); pane.append(r);
+    });
+    pane.scrollTop = top;
+    renderDetail();
+  }
+
+  /* ---------- detail ---------- */
+  const EMPTY = { reply:['joy',"You're all caught up",'Nothing needs a reply. New emails appear here on their own.'],
+    done:['neutral','Nothing marked done yet','Emails you finish will move here.'], all:['neutral','No emails yet','NAJI saves every email it checks here.'] };
+  function emptyBox(selectOne) {
+    const [m, t, p] = selectOne ? ['neutral','Pick an email','Choose one from the list to read it and reply.'] : EMPTY[S.tab];
+    const box = el('div','empty'), d = el('div'), img = el('img'); img.src = OWL[m]; img.alt = '';
+    d.append(img, el('strong','',S.q ? 'No matches' : t), el('p','',S.q ? 'Try a different search or clear the filters.' : p)); box.append(d); return box;
+  }
+  async function copyReply() {
+    const ta = S.ui.ta; if (!ta) return; let ok = false;
+    try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) {}
+    if (!ok) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+    toast(ok ? 'Reply copied' : 'Press Ctrl+C to copy');
+  }
+  function openGmail(it) { if (/^https:\/\/mail\.google\.com\//.test(it.link)) window.open(it.link, '_blank', 'noopener'); }
+
+  function renderDetail() {
+    const it = S.items.find(i => i.id === S.sel), key = it ? it.id + ':' + it.done : '';
+    $('app').classList.toggle('open', !!it);
+    if (key === S.detailKey) return;
+    S.detailKey = key; S.ui = {};
+    const d = $('detail'); d.replaceChildren(); d.scrollTop = 0;
+    if (!it) { d.append(emptyBox(true)); return; }
+
+    const w = el('div','dwrap'), back = btn('Back','back','small back'); back.onclick = () => { S.sel = null; render(); };
+    const meta = el('div','meta'); meta.append(el('span','pill '+lvl(it),URG[lvl(it)].label), el('span','',CAT[it.category] || 'Other'), el('span','',it.date));
+    const from = el('p','from',it.from);
+    w.append(back, meta, el('h2','',it.subject || '(no subject)'), from);
+    const s = el('div','box'); s.append(el('small','','Summary'), el('p','',it.summary)); w.append(s);
+    const why = el('div','box'); why.append(el('small', '', it.requiresResponse ? 'Why NAJI flagged it' : 'Why no reply is needed'), el('p','',it.reason)); w.append(why);
+
+    const acts = el('div','acts');
+    if (it.requiresResponse && it.suggestedReply) {
+      const ta = el('textarea'); ta.value = S.drafts.has(it.id) ? S.drafts.get(it.id) : it.suggestedReply; ta.id = 'reply';
+      ta.setAttribute('aria-label','Suggested reply, editable'); ta.oninput = () => S.drafts.set(it.id, ta.value); S.ui.ta = ta;
+      const tones = el('div','tones'); tones.append(el('span','','Rewrite:'));
+      TONES.forEach(([k, label]) => {
+        const b = btn(label,'','small'); b.onclick = async () => {
+          b.disabled = true; const old = b.textContent; b.textContent = 'Rewriting...';
+          try { ta.value = await call('rewriteReply', it.id, k, ta.value); S.drafts.set(it.id, ta.value); }
+          catch (e) { toast((e && e.message) || "Couldn't rewrite. Try again."); }
+          b.disabled = false; b.textContent = old;
+        }; tones.append(b);
+      });
+      const lab = el('small','','Suggested reply'); lab.style.cssText = 'display:block;color:var(--muted);font-weight:600;margin-top:16px';
+      w.append(lab, tones, ta, el('p','hint','Edit freely. Fill in the [brackets] before you send. Draft only.'));
+      const copy = btn('Copy reply','copy','primary'); copy.onclick = copyReply;
+      const dr = btn('Save as Gmail draft','draft'); dr.onclick = async () => {
+        dr.disabled = true;
+        try { await call('createGmailDraft', it.id, ta.value); toast(/\[[^\]]+\]/.test(ta.value) ? 'Draft saved. Fill in the [brackets] in Gmail.' : 'Draft saved in Gmail'); }
+        catch (e) { toast("Couldn't save the draft. Try again."); }
+        dr.disabled = false;
+      };
+      acts.append(copy, dr);
+    }
+    if (/^https:\/\/mail\.google\.com\//.test(it.link)) { const g = btn('Open in Gmail','link'); g.onclick = () => openGmail(it); acts.append(g); }
+    if (it.requiresResponse) { const dn = btn(it.done ? 'Move back' : 'Mark done', it.done ? 'undo' : 'check'); dn.onclick = () => toggleDone(it.id); acts.append(dn); }
+    w.append(acts); d.append(w);
+  }
+
+  /* ---------- data ---------- */
+  function applyData(r) {
+    r.items.forEach(it => { if (S.overrides.has(it.id)) it.done = S.overrides.get(it.id); });
+    const added = S.first ? [] : r.items.filter(it => !S.known.has(it.id) && needsReply(it));
+    r.items.forEach(it => S.known.add(it.id)); added.forEach(it => S.fresh.add(it.id));
+    S.items = r.items; S.version = r.version; S.first = false;
+    if (added.length) {
+      added.sort((a, b) => rank(a) - rank(b));
+      S.tempText = senderName(added[0].from) + ': ' + (added[0].subject || '(no subject)') + (added.length > 1 ? ' (+' + (added.length-1) + ' more)' : '');
+      toast(added.length === 1 ? 'New email to reply to' : added.length + ' new emails to reply to');
+      setTemp('alert', 8000);
+    }
+    render();
+  }
+  async function poll(force) {
+    if (S.polling) return; S.polling = true;
+    try { const r = await call('getUpdates', force ? null : S.version); S.offline = false; S.error = ''; S.lastSync = Date.now(); if (r.changed) applyData(r); else paintStatus(); }
+    catch (e) { S.offline = true; if (S.first) S.error = (e && e.message) || 'Something went wrong while loading.'; render(); }
+    finally { S.polling = false; }
+  }
+  async function checkGmail() {
+    if (S.checking) return; S.checking = true; render();
+    try { const r = await call('refreshNow'); S.offline = false; S.error = ''; S.lastSync = Date.now(); S.checking = false; applyData(r); }
+    catch (e) { S.checking = false; S.offline = true; toast("Couldn't check Gmail. Try again."); render(); }
+  }
+  async function toggleDone(id) {
+    const it = S.items.find(i => i.id === id); if (!it) return;
+    const next = !it.done, l = visible(), i = l.findIndex(x => x.id === id), nb = l[i+1] || l[i-1];
+    it.done = next; S.overrides.set(id, next);
+    if (S.tab !== 'all') S.sel = nb ? nb.id : null;
+    render(); toast(next ? 'Marked as done' : 'Moved back to To reply', 'Undo', () => toggleDone(id));
+    try { await call('setDone', id, next); } catch (e) { it.done = !next; toast("Couldn't save. Try again."); }
+    finally { S.overrides.delete(id); render(); }
+  }
+
+  /* ---------- start ---------- */
+  $('logo').src = OWL.logo; $('check').append(icon('refresh'), el('span','long','Check Gmail')); $('check').onclick = checkGmail;
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.urg = 'all'; S.sel = null; render(); });
+  $('q').oninput = e => { S.q = e.target.value; render(); };
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (e.key === 'Escape') { if (tag === 'input' || tag === 'textarea') e.target.blur(); else if (!wide()) { S.sel = null; render(); } return; }
+    if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const l = visible(), i = l.findIndex(x => x.id === S.sel), it = S.items.find(x => x.id === S.sel);
+    if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+    else if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); if (l[i+1]) select(l[i+1].id); else if (i < 0 && l[0]) select(l[0].id); }
+    else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); if (l[i-1]) select(l[i-1].id); }
+    else if (e.key === 'c') copyReply();
+    else if (e.key === 'd' && it && it.requiresResponse) toggleDone(it.id);
+    else if (e.key === 'g' && it) openGmail(it);
+    else if (e.key === 'r') checkGmail();
+  });
+  matchMedia('(min-width:1000px)').addEventListener('change', render);
+  paintHero(); paintStatus();
+  poll(true).then(checkGmail);
+  setInterval(() => { if (!document.hidden) poll(false); }, POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(false); });
+  setInterval(() => { if (!document.hidden && document.activeElement.tagName !== 'TEXTAREA') render(); }, 60000); // refresh "5 min ago"
+</script>
+</body>
+</html>
