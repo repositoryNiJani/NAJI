@@ -9,32 +9,36 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
+  /* Blue theme, in the spirit of the portfolio: white sidebar, solid blue active item, orange highlights */
   :root{
-    --bg:#eef1f6; --surface:#fff; --field:#f6f8fb; --ink:#17202e; --muted:#566275; --line:#d6dce6;
-    --accent:#2f5d9a; --on-accent:#fff; --gold:#e0ab26; --on-gold:#2a1f00; --sel:#e3ecf8;
+    --bg:#f3f8fd; --surface:#fff; --field:#eef5fc; --ink:#0a1530; --muted:#51627b; --line:#dbe6f2;
+    --accent:#0d5aa7; --on-accent:#fff; --gold:#f97316; --on-gold:#1c0a00; --sel:#e0eefb;
     --high:#bf2f4a; --medium:#8f5300; --low:#23735a;
     --display:"Pixelify Sans", ui-monospace, monospace; --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  @media (prefers-color-scheme: dark){:root{
-    --bg:#0e1522; --surface:#152033; --field:#0f1829; --ink:#e8edf5; --muted:#9aa7bb; --line:#263650;
-    --accent:#7fb0f0; --on-accent:#0b1424; --gold:#f0c24e; --sel:#1d2f4a;
-    --high:#ff8da1; --medium:#f2b04a; --low:#5fd0a0;}}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#08111f; --surface:#0f1c30; --field:#0b1627; --ink:#e6eefb; --muted:#93a6c3; --line:#1f3352;
+    --accent:#5aa7ee; --on-accent:#06101f; --gold:#fb923c; --sel:#16294a; --high:#ff8da1; --medium:#f2b04a; --low:#5fd0a0;}}
+  :root[data-theme="dark"]{
+    --bg:#08111f; --surface:#0f1c30; --field:#0b1627; --ink:#e6eefb; --muted:#93a6c3; --line:#1f3352;
+    --accent:#5aa7ee; --on-accent:#06101f; --gold:#fb923c; --sel:#16294a; --high:#ff8da1; --medium:#f2b04a; --low:#5fd0a0;}
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); line-height:1.5}
   button,textarea,input{font:inherit; color:inherit}
   :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
-  #app{height:100vh; height:100dvh; display:grid; grid-template-columns:240px 400px 1fr; grid-template-rows:auto 1fr; overflow:hidden}
-  .bar{grid-column:1/-1; display:flex; align-items:center; gap:16px; padding:10px 16px; background:var(--surface); border-bottom:1px solid var(--line)}
-  .brand{display:flex; align-items:center; gap:10px; min-width:150px}
-  .brand img{width:40px; height:40px; object-fit:contain}
-  h1{margin:0; font:700 1.4rem/1 var(--display); letter-spacing:.06em}
-  .status{display:flex; align-items:center; gap:6px; margin-top:3px; font-size:.75rem; color:var(--muted)}
+  #app{height:100vh; height:100dvh; display:grid; grid-template-columns:248px 400px 1fr; grid-template-rows:auto 1fr; overflow:hidden;
+    grid-template-areas:"side bar bar" "side list detail";
+    background:radial-gradient(60vmax 40vmax at 95% -10%, rgba(13,90,167,.10), transparent), var(--bg)}
+  .side{grid-area:side} .bar{grid-area:bar} .listpane{grid-area:list} .detail{grid-area:detail}
+
+  .bar{display:flex; align-items:center; gap:16px; padding:12px 16px; border-bottom:1px solid var(--line)}
+  .status{display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--muted); white-space:nowrap}
   .live{width:8px; height:8px; border-radius:50%; background:var(--low)}
   .live.off{background:var(--high)} .live.busy{background:var(--gold); animation:pulse 1s infinite}
   @keyframes pulse{50%{opacity:.35}}
-  #q{flex:1; max-width:460px; margin:0 auto; min-height:40px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field)}
+  #q{flex:1; max-width:460px; margin:0 auto; min-height:40px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface)}
 
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 14px; border-radius:10px;
     border:1px solid var(--line); background:var(--surface); font-size:.88rem; font-weight:600; text-decoration:none; cursor:pointer}
@@ -44,29 +48,39 @@
   .btn.spin svg{animation:spin .9s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
 
   /* Sidebar */
-  .side{padding:14px; overflow:auto; border-right:1px solid var(--line)}
-  .hero{display:flex; flex-direction:column; gap:6px; padding-bottom:14px}
-  .hero img{height:96px; width:104px; object-fit:contain} .hero img.hop{animation:hop .5s}
-  @keyframes hop{30%{transform:translateY(-10px)} 60%{transform:translateY(0)} 80%{transform:translateY(-4px)}}
-  .hero h2{margin:0; font:700 1.15rem/1.25 var(--display)}
-  .hero p{margin:0; font-size:.85rem; color:var(--muted); overflow-wrap:anywhere}
-  .tabs,.chips{display:flex; flex-direction:column; gap:2px; margin-bottom:16px}
-  .side h4{margin:0 0 6px 4px; font-size:.8rem; font-weight:600; color:var(--muted)}
-  .tabs button,.chips button{display:flex; align-items:center; justify-content:space-between; min-height:38px; padding:6px 12px; border:0; border-radius:8px;
-    background:transparent; color:var(--ink); font-weight:600; font-size:.9rem; cursor:pointer; text-align:left}
+  .side{display:flex; flex-direction:column; padding:16px 14px; background:var(--surface); border-right:1px solid var(--line); overflow:auto}
+  .sbrand{display:flex; align-items:center; gap:10px; padding:2px 6px 16px; margin-bottom:14px; border-bottom:1px solid var(--line)}
+  .sbrand img{width:42px; height:42px; object-fit:contain; flex:none}
+  h1{margin:0; font:700 1.5rem/1 var(--display); letter-spacing:.06em}
+  .tag{margin:3px 0 0; font-size:.68rem; line-height:1.25; color:var(--muted)}
+  .side h4{margin:14px 0 6px 10px; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .tabs,.chips{display:flex; flex-direction:column; gap:2px}
+  .tabs button,.chips button{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:42px; padding:6px 12px; border:0; border-radius:10px;
+    background:transparent; color:var(--ink); font-weight:600; font-size:.92rem; cursor:pointer; text-align:left}
   .tabs button:hover,.chips button:hover{background:var(--sel)}
   .tabs button[aria-selected="true"],.chips button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
-  .count{min-width:22px; padding:0 6px; border-radius:999px; font-size:.75rem; line-height:20px; text-align:center; background:rgba(127,127,127,.22)}
-  .keys{margin:0; padding:10px 12px; border-radius:10px; background:var(--field); font-size:.78rem; color:var(--muted); line-height:1.8}
-  kbd{padding:1px 6px; border:1px solid var(--line); border-radius:5px; background:var(--surface); font:600 .75rem var(--body); color:var(--ink)}
+  .lbl{display:flex; align-items:center; gap:10px}
+  .dot{width:9px; height:9px; border-radius:50%; background:var(--c,var(--muted))} .dot.high{--c:var(--high)} .dot.medium{--c:var(--medium)} .dot.low{--c:var(--low)}
+  .count{min-width:24px; padding:0 7px; border-radius:999px; font-size:.75rem; line-height:20px; text-align:center; background:rgba(127,127,127,.2)}
+  .owlcard{margin-top:auto; padding:12px; border-radius:14px; background:var(--field); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px}
+  .owlcard img{height:84px; width:92px; object-fit:contain} .owlcard img.hop{animation:hop .5s}
+  @keyframes hop{30%{transform:translateY(-10px)} 60%{transform:translateY(0)} 80%{transform:translateY(-4px)}}
+  .owlcard h2{margin:0; font:700 1rem/1.25 var(--display)}
+  .owlcard p{margin:2px 0 0; font-size:.8rem; color:var(--muted); overflow-wrap:anywhere}
+  .foot{margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
+  .sw{display:flex; align-items:center; justify-content:space-between; padding:2px 6px; font-size:.88rem; font-weight:600}
+  .toggle{position:relative; width:42px; height:24px; border-radius:999px; border:0; background:var(--line); cursor:pointer}
+  .toggle::after{content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--surface); box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .15s}
+  .toggle[aria-checked="true"]{background:var(--accent)} .toggle[aria-checked="true"]::after{transform:translateX(18px)}
+  .keys{margin:10px 0 0; padding:8px 10px; border-radius:10px; background:var(--field); font-size:.74rem; color:var(--muted); line-height:1.9}
+  kbd{padding:1px 6px; border:1px solid var(--line); border-radius:5px; background:var(--surface); font:600 .72rem var(--body); color:var(--ink)}
 
   /* Email list */
   .listpane{overflow:auto; border-right:1px solid var(--line)}
   .row{--c:var(--low); display:block; width:100%; text-align:left; padding:12px 16px 12px 14px; border:0; border-bottom:1px solid var(--line);
     border-left:4px solid var(--c); background:transparent; cursor:pointer}
   .row.high{--c:var(--high)} .row.medium{--c:var(--medium)} .row.low{--c:var(--low)}
-  .row:hover{background:var(--field)} .row.sel{background:var(--sel)}
-  .row.dim{opacity:.7}
+  .row:hover{background:var(--field)} .row.sel{background:var(--sel)} .row.dim{opacity:.7}
   .r1{display:flex; align-items:center; gap:8px; font-size:.82rem}
   .r1 b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .r1 .t{margin-left:auto; color:var(--muted); white-space:nowrap}
@@ -81,12 +95,11 @@
   .pill{font-weight:700; color:var(--c,var(--low))} .pill.high{--c:var(--high)} .pill.medium{--c:var(--medium)} .pill.low{--c:var(--low)}
   .detail h2{margin:8px 0 2px; font-size:1.4rem; line-height:1.3; overflow-wrap:anywhere}
   .from{margin:0 0 14px; color:var(--muted); overflow-wrap:anywhere}
-  .box{padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); margin-bottom:12px}
-  .box small{display:block; color:var(--muted); font-weight:600; margin-bottom:2px}
-  .box p{margin:0}
+  .box{padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); margin-bottom:12px}
+  .box small{display:block; color:var(--muted); font-weight:600; margin-bottom:2px} .box p{margin:0}
   .tones{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0}
   .tones span{font-size:.82rem; color:var(--muted); margin-right:2px}
-  textarea{width:100%; min-height:150px; max-height:50vh; resize:vertical; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--field); font-size:.95rem; field-sizing:content}
+  textarea{width:100%; min-height:150px; max-height:50vh; resize:vertical; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); font-size:.95rem; field-sizing:content}
   .hint{margin:4px 0 0; font-size:.78rem; color:var(--muted)}
   .acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   .back{display:none}
@@ -98,41 +111,44 @@
   .toast{pointer-events:auto; display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:12px; background:var(--ink); color:var(--bg); font-size:.9rem; box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .toast button{background:none; border:0; color:var(--gold); font-weight:700; cursor:pointer; padding:4px}
 
-  /* Tablet and phone: one column, the email opens full screen */
+  /* Tablet and phone: compact top strip, the email opens full screen */
   @media (max-width:999px){
-    #app{grid-template-columns:1fr; grid-template-rows:auto auto 1fr}
-    .side{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; border-right:0; border-bottom:1px solid var(--line); padding:10px 14px}
-    .hero{flex-direction:row; align-items:center; padding:0} .hero img{height:48px; width:52px} .hero h2{font-size:1rem} .hero p,.keys,.side h4{display:none}
-    .tabs,.chips{flex-direction:row; margin:0; flex-wrap:wrap} .tabs button,.chips button{gap:8px; min-height:34px}
+    #app{grid-template-columns:1fr; grid-template-rows:auto auto 1fr; grid-template-areas:"side" "bar" "list"}
+    .side{flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px 14px; border-right:0; border-bottom:1px solid var(--line); padding:10px 14px}
+    .sbrand{border:0; padding:0; margin:0} .tag,.side h4,.foot,.owlcard p{display:none}
+    .tabs,.chips{flex-direction:row; flex-wrap:wrap} .tabs button,.chips button{min-height:36px}
+    .owlcard{margin:0 0 0 auto; flex-direction:row; padding:4px 10px; background:none; border:0} .owlcard img{height:40px; width:44px} .owlcard h2{font-size:.85rem; text-align:left}
     .listpane{border-right:0}
     .detail{display:none; position:fixed; inset:0; z-index:20; background:var(--bg); padding:16px}
     #app.open .detail{display:block}
     .back{display:inline-flex; margin-bottom:10px}
-    #q{margin:0}
-    .btn .long{display:none}
+    #q{margin:0} .btn .long{display:none}
   }
   @media (prefers-reduced-motion: reduce){*{animation:none !important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header class="bar">
-    <div class="brand"><img id="logo" alt=""><div><h1>NAJI</h1><div class="status"><span class="live busy" id="live"></span><span id="status">Starting...</span></div></div></div>
-    <input id="q" type="search" placeholder="Search emails  ( / )" aria-label="Search emails">
-    <button id="check" class="btn" type="button" aria-label="Check Gmail now"></button>
-  </header>
-
   <aside class="side">
-    <div class="hero" aria-live="polite"><img id="owl" alt=""><div><h2 id="heroTitle"></h2><p id="heroText"></p><div id="heroAction"></div></div></div>
+    <div class="sbrand"><img id="logo" alt=""><div><h1>NAJI</h1><p class="tag">Nagging Assistant for Justified Interruptions</p></div></div>
     <div class="tabs" role="tablist" aria-label="Folders">
-      <button role="tab" data-tab="reply" aria-selected="true">To reply <span class="count" id="c-reply">0</span></button>
-      <button role="tab" data-tab="done" aria-selected="false">Done <span class="count" id="c-done">0</span></button>
-      <button role="tab" data-tab="all" aria-selected="false">All <span class="count" id="c-all">0</span></button>
+      <button role="tab" data-tab="reply" aria-selected="true"><span class="lbl" data-i="inbox">To reply</span><span class="count" id="c-reply">0</span></button>
+      <button role="tab" data-tab="done" aria-selected="false"><span class="lbl" data-i="done">Done</span><span class="count" id="c-done">0</span></button>
+      <button role="tab" data-tab="all" aria-selected="false"><span class="lbl" data-i="list">All emails</span><span class="count" id="c-all">0</span></button>
     </div>
     <h4>Urgency</h4>
     <div class="chips" id="chips"></div>
-    <p class="keys"><kbd>j</kbd> <kbd>k</kbd> move &nbsp; <kbd>c</kbd> copy reply<br><kbd>d</kbd> done &nbsp; <kbd>g</kbd> Gmail &nbsp; <kbd>r</kbd> check</p>
+    <div class="owlcard" aria-live="polite"><img id="owl" alt=""><div><h2 id="heroTitle"></h2><p id="heroText"></p><div id="heroAction"></div></div></div>
+    <div class="foot">
+      <div class="sw"><span>Dark mode</span><button id="dark" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode"></button></div>
+      <p class="keys"><kbd>j</kbd> <kbd>k</kbd> move &nbsp; <kbd>c</kbd> copy reply<br><kbd>d</kbd> done &nbsp; <kbd>g</kbd> Gmail &nbsp; <kbd>r</kbd> check</p>
+    </div>
   </aside>
+  <header class="bar">
+    <div class="status"><span class="live busy" id="live"></span><span id="status">Starting...</span></div>
+    <input id="q" type="search" placeholder="Search emails  ( / )" aria-label="Search emails">
+    <button id="check" class="btn" type="button" aria-label="Check Gmail now"></button>
+  </header>
 
   <section class="listpane" id="list" aria-label="Emails"></section>
   <section class="detail" id="detail" aria-live="polite"></section>
@@ -148,7 +164,9 @@
     copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     check:'<path d="M20 6 9 17l-5-5"/>', undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
     link:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-    draft:'<path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/>', back:'<path d="m15 18-6-6 6-6"/>'
+    draft:'<path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/>', back:'<path d="m15 18-6-6 6-6"/>',
+    inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+    done:'<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
   };
   const URG = { high:{rank:0,label:'Urgent'}, medium:{rank:1,label:'This week'}, low:{rank:2,label:'No rush'} };
   const CAT = { school:'School', work_or_internship:'Work / OJT', client:'Client', personal:'Personal', security:'Security',
@@ -221,7 +239,7 @@
     [['all','All'], ['high','Urgent'], ['medium','This week'], ['low','No rush']].forEach(([k, label]) => {
       const n = k === 'all' ? base.length : base.filter(i => i.urgency === k).length;
       const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.urg === k));
-      b.append(document.createTextNode(label), el('span','count',n));
+      const l = el('span','lbl'); if (k !== 'all') l.append(el('span','dot '+k)); l.append(document.createTextNode(label)); b.append(l, el('span','count',n));
       b.onclick = () => { S.urg = k; render(); }; box.append(b);
     });
   }
@@ -348,7 +366,12 @@
   }
 
   /* ---------- start ---------- */
-  $('logo').src = OWL.logo; $('check').append(icon('refresh'), el('span','long','Check Gmail')); $('check').onclick = checkGmail;
+  $('logo').src = OWL.logo;
+  document.querySelectorAll('.lbl[data-i]').forEach(l => l.prepend(icon(l.dataset.i, 18)));
+  function paintTheme() { const t = document.documentElement.dataset.theme; $('dark').setAttribute('aria-checked', String(t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)); }
+  try { const t = localStorage.getItem('naji-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $('dark').onclick = () => { const t = $('dark').getAttribute('aria-checked') === 'true' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('naji-theme', t); } catch (e) {} paintTheme(); };
+  paintTheme(); $('check').append(icon('refresh'), el('span','long','Check Gmail')); $('check').onclick = checkGmail;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.urg = 'all'; S.sel = null; render(); });
   $('q').oninput = e => { S.q = e.target.value; render(); };
   document.addEventListener('keydown', e => {
